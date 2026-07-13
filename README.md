@@ -5,19 +5,20 @@
 ### *Turn read-only BTC purchase history into a scheduled, deduplicated email report.*
 
 <p>
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
-  <img alt="AWS SAM" src="https://img.shields.io/badge/AWS-SAM-FF9900?logo=amazonaws&logoColor=white">
-  <img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime-stdlib-8B5CF6">
-  <img alt="Timezone" src="https://img.shields.io/badge/timezone-Asia%2FShanghai-0EA5E9">
-  <img alt="Test framework" src="https://img.shields.io/badge/tests-unittest-14B8A6">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-EAB308.svg"></a>
+  <a href="okx_btc_report.py"><img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-7C3AED?logo=python&logoColor=white"></a>
+  <a href="template.yaml"><img alt="AWS SAM" src="https://img.shields.io/badge/AWS-SAM-F97316?logo=amazonaws&logoColor=white"></a>
+  <a href="#tests"><img alt="Tests: unittest" src="https://img.shields.io/badge/tests-unittest-14B8A6"></a>
+  <a href="https://github.com/okht/okx-btc-daily-report-public"><img alt="Stars" src="https://img.shields.io/github/stars/okht/okx-btc-daily-report-public?style=social&cacheSeconds=300&v=1"></a>
 </p>
 <p>
-  <img alt="OKX API mode" src="https://img.shields.io/badge/OKX_API-read--only-22C55E">
-  <img alt="Gmail transport" src="https://img.shields.io/badge/Gmail-SMTP_%2B_IMAP-A855F7?logo=gmail&logoColor=white">
-  <img alt="Public automation" src="https://img.shields.io/badge/public_Actions-disabled-64748B">
-  <img alt="Trading disabled" src="https://img.shields.io/badge/trading-disabled-EF4444">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-F59E0B">
+  <a href="#safety-boundaries"><img alt="OKX API mode" src="https://img.shields.io/badge/OKX_API-read--only-22C55E"></a>
+  <a href="#report-content"><img alt="Gmail transport" src="https://img.shields.io/badge/Gmail-SMTP_%2B_IMAP-A855F7?logo=gmail&logoColor=white"></a>
+  <a href="#languages"><img alt="Languages: 8" src="https://img.shields.io/badge/Languages-8-0EA5E9"></a>
+  <a href="#safety-boundaries"><img alt="Public automation disabled" src="https://img.shields.io/badge/public_Actions-disabled-EF4444"></a>
 </p>
+
+<br>
 
 <table>
 <tr><td align="left">
@@ -29,19 +30,27 @@
 </td></tr>
 </table>
 
-This project reads supported BTC spot fills, calculates configurable DCA progress, and sends a plain-text plus HTML report through Gmail.
+### ✨ This project reads supported BTC spot fills, calculates configurable DCA progress, and sends a plain-text plus HTML report through Gmail.
 
 This public repository is an inert source template. It contains no active GitHub Actions workflows, deployment identity, account credentials, or hosted automation. Keep real execution in a private deployment repository.
 
 **Scheduler → SQS → Lambda → read-only OKX data → deduplicated Gmail report**
 
-[Highlights](#highlights) · [Workflow](#workflow) · [Report](#report-content) · [Quick start](#quick-start) · [Private deployment](#private-deployment-template) · [Configuration](#configuration) · [Safety](#safety-boundaries) · [Tests](#tests) · [Limitations](#limitations)
+<br>
+
+[✨ Highlights](#highlights) · [🗺 Workflow](#workflow) · [📊 Report](#report-content) · [⚡ Quick start](#quick-start) · [🔐 Private deployment](#private-deployment-template) · [⚙️ Configuration](#configuration) · [🛡️ Safety](#safety-boundaries) · [🧪 Tests](#tests) · [📌 Limitations](#limitations) · [🌐 Languages](#languages)
+
+<a id="languages"></a>
+
+[**English**](README.md) · [**简体中文**](docs/lang/README_ZH.md) · [**Español**](docs/lang/README_ES.md) · [**Deutsch**](docs/lang/README_DE.md) · [**日本語**](docs/lang/README_JA.md) · [**Русский**](docs/lang/README_RU.md) · [**Português**](docs/lang/README_PT.md) · [**한국어**](docs/lang/README_KO.md)
 
 </div>
 
 ---
 
-## Highlights
+<a id="highlights"></a>
+
+## ✨ Highlights
 
 | Capability | What it does | Evidence |
 | --- | --- | --- |
@@ -56,7 +65,9 @@ The business logic uses the Python standard library. AWS Lambda supplies `boto3`
 
 ---
 
-## Workflow
+<a id="workflow"></a>
+
+## 🗺 Workflow
 
 ```mermaid
 flowchart LR
@@ -94,7 +105,9 @@ Repeated execution against the same snapshot stays quiet.
 
 ---
 
-## Report content
+<a id="report-content"></a>
+
+## 📊 Report content
 
 Each report contains:
 
@@ -111,7 +124,9 @@ The report intentionally omits total BTC holdings, average portfolio entry price
 
 ---
 
-## Quick start
+<a id="quick-start"></a>
+
+## ⚡ Quick start
 
 ### Requirements
 
@@ -147,7 +162,9 @@ To send the email, run the command without `--dry-run`.
 
 ---
 
-## Private deployment template
+<a id="private-deployment-template"></a>
+
+## 🔐 Private deployment template
 
 The example deployment path uses AWS SAM, EventBridge Scheduler, SQS, Lambda, DynamoDB, SSM Parameter Store, SNS, CloudWatch, and an optional AWS Budget.
 
@@ -205,7 +222,9 @@ Copy the reviewed example files into the private repository's `.github/workflows
 
 ---
 
-## Configuration
+<a id="configuration"></a>
+
+## ⚙️ Configuration
 
 ### Runtime environment
 
@@ -236,7 +255,9 @@ Email, DCA, and budget values have no source-controlled default.
 
 ---
 
-## Safety boundaries
+<a id="safety-boundaries"></a>
+
+## 🛡️ Safety boundaries
 
 - `OkxClient` exposes authenticated `GET` requests only.
 - No order placement, withdrawal, transfer, or trading method exists.
@@ -256,7 +277,9 @@ Never commit real environment values, CloudFormation outputs, account identifier
 
 ---
 
-## Project structure
+<a id="project-structure"></a>
+
+## 📂 Project structure
 
 ```text
 .
@@ -269,6 +292,8 @@ Never commit real environment values, CloudFormation outputs, account identifier
 ├── examples/github-actions/
 │   ├── daily-okx-btc-report.yml       # inert private-deployment example
 │   └── deploy-aws.yml                 # inert OIDC deployment example
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # complete translations
 └── tests/
     ├── test_okx_btc_report.py
     ├── test_aws_lambda_handler.py
@@ -279,7 +304,9 @@ Generated reports, local environment files, deployment outputs, credentials, and
 
 ---
 
-## Tests
+<a id="tests"></a>
+
+## 🧪 Tests
 
 Run the complete local suite:
 
@@ -307,7 +334,9 @@ The repository tests cover calculations, rendering, API parsing, email construct
 
 ---
 
-## Limitations
+<a id="limitations"></a>
+
+## 📌 Limitations
 
 - OKX `fills-history` has a finite query horizon; long-running deployments may need trade persistence.
 - Stablecoins are treated as one unit of USD value, so short-term depegs are not modeled.
@@ -321,6 +350,8 @@ The repository tests cover calculations, rendering, API parsing, email construct
 
 ---
 
-## License
+<a id="license"></a>
+
+## 📄 License
 
 Released under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC 每日报告
+# 📊 OKX BTC 每日报告
 
 ### *将只读 BTC 购买记录转换为定时发送、自动去重的邮件报告。*
 
@@ -32,13 +32,11 @@
 
 ### ✨ 本项目读取受支持的 BTC 现货成交，计算可配置的 DCA 进度，并通过 Gmail 发送纯文本和 HTML 报告。
 
-这个公开仓库是一个不可执行的源码模板。仓库中没有生效的 GitHub Actions workflow、部署身份、账户凭据或托管自动化。真实运行应保留在私有部署仓库中。
-
 **Scheduler → SQS → Lambda → 只读 OKX 数据 → 去重后的 Gmail 报告**
 
 <br>
 
-[✨ 功能亮点](#highlights) · [🗺 工作流](#workflow) · [📊 报告内容](#report-content) · [⚡ 快速开始](#quick-start) · [🔐 私有部署](#private-deployment-template) · [⚙️ 配置](#configuration) · [🛡️ 安全边界](#safety-boundaries) · [🧪 测试](#tests) · [📌 限制](#limitations) · [🌐 语言](#languages)
+[✨ 功能亮点](#highlights) · [🗺 工作流](#workflow) · [📊 报告内容](#report-content) · [⚡ 快速开始](#quick-start) · [🔐 私有部署](#private-deployment-template) · [⚙️ 配置](#configuration) · [🛡️ 安全边界](#safety-boundaries) · [🧪 测试](#tests) · [📂 项目结构](#project-structure) · [📌 限制](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ aws cloudformation deploy \
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 项目结构
-
-```text
-.
-├── okx_btc_report.py                 # OKX 客户端、计算、渲染与 SMTP
-├── aws_lambda_handler.py              # 调度、状态、重试与 IMAP 清理
-├── template.yaml                      # 应用 SAM 栈
-├── infra/
-│   ├── bootstrap.yaml                 # OIDC 角色与制品存储桶
-│   └── budget.yaml                    # 可选的每月成本告警
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # 不可执行的私有部署示例
-│   └── deploy-aws.yml                 # 不可执行的 OIDC 部署示例
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 完整翻译
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-生成的报告、本地环境文件、部署输出、凭据与规划笔记均应保留在仓库之外。
-
----
-
 <a id="tests"></a>
 
 ## 🧪 测试
@@ -334,6 +305,33 @@ sam build
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 项目结构
+
+```text
+.
+├── okx_btc_report.py                 # OKX 客户端、计算、渲染与 SMTP
+├── aws_lambda_handler.py              # 调度、状态、重试与 IMAP 清理
+├── template.yaml                      # 应用 SAM 栈
+├── infra/
+│   ├── bootstrap.yaml                 # OIDC 角色与制品存储桶
+│   └── budget.yaml                    # 可选的每月成本告警
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # 不可执行的私有部署示例
+│   └── deploy-aws.yml                 # 不可执行的 OIDC 部署示例
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 完整翻译
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+生成的报告、本地环境文件、部署输出、凭据与规划笔记均应保留在仓库之外。
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 限制
@@ -348,10 +346,16 @@ sam build
 - 所附模板中的云资源名称固定用于此示例项目，可能与现有部署发生冲突。
 - 本项目只报告账户数据，不提供财务建议。
 
+欢迎提交 Issue 和 Pull Request。
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 许可证
+**让 BTC 报告始终可核查，同时保持账户访问私密。**
 
-本项目依据 [MIT License](../../LICENSE) 发布。
+<br>
+
+MIT License · 由 [okht](https://github.com/okht) 维护
+
+</div>

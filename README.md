@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC Daily Report
+# 📊 OKX BTC Daily Report
 
 ### *Turn read-only BTC purchase history into a scheduled, deduplicated email report.*
 
@@ -32,13 +32,11 @@
 
 ### ✨ This project reads supported BTC spot fills, calculates configurable DCA progress, and sends a plain-text plus HTML report through Gmail.
 
-This public repository is an inert source template. It contains no active GitHub Actions workflows, deployment identity, account credentials, or hosted automation. Keep real execution in a private deployment repository.
-
 **Scheduler → SQS → Lambda → read-only OKX data → deduplicated Gmail report**
 
 <br>
 
-[✨ Highlights](#highlights) · [🗺 Workflow](#workflow) · [📊 Report](#report-content) · [⚡ Quick start](#quick-start) · [🔐 Private deployment](#private-deployment-template) · [⚙️ Configuration](#configuration) · [🛡️ Safety](#safety-boundaries) · [🧪 Tests](#tests) · [📌 Limitations](#limitations) · [🌐 Languages](#languages)
+[✨ Highlights](#highlights) · [🗺 Workflow](#workflow) · [📊 Report](#report-content) · [⚡ Quick start](#quick-start) · [🔐 Private deployment](#private-deployment-template) · [⚙️ Configuration](#configuration) · [🛡️ Safety](#safety-boundaries) · [🧪 Tests](#tests) · [📂 Structure](#project-structure) · [📌 Limitations](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ Never commit real environment values, CloudFormation outputs, account identifier
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 Project structure
-
-```text
-.
-├── okx_btc_report.py                 # OKX client, calculations, rendering, SMTP
-├── aws_lambda_handler.py              # scheduling, state, retries, IMAP cleanup
-├── template.yaml                      # application SAM stack
-├── infra/
-│   ├── bootstrap.yaml                 # OIDC roles and artifact bucket
-│   └── budget.yaml                    # optional monthly cost alerts
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # inert private-deployment example
-│   └── deploy-aws.yml                 # inert OIDC deployment example
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # complete translations
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-Generated reports, local environment files, deployment outputs, credentials, and planning notes stay outside the repository.
-
----
-
 <a id="tests"></a>
 
 ## 🧪 Tests
@@ -334,6 +305,33 @@ The repository tests cover calculations, rendering, API parsing, email construct
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 Project structure
+
+```text
+.
+├── okx_btc_report.py                 # OKX client, calculations, rendering, SMTP
+├── aws_lambda_handler.py              # scheduling, state, retries, IMAP cleanup
+├── template.yaml                      # application SAM stack
+├── infra/
+│   ├── bootstrap.yaml                 # OIDC roles and artifact bucket
+│   └── budget.yaml                    # optional monthly cost alerts
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # inert private-deployment example
+│   └── deploy-aws.yml                 # inert OIDC deployment example
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # complete translations
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+Generated reports, local environment files, deployment outputs, credentials, and planning notes stay outside the repository.
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 Limitations
@@ -348,10 +346,16 @@ The repository tests cover calculations, rendering, API parsing, email construct
 - Cloud resource names in the supplied templates are fixed to this example project and can conflict with an existing deployment.
 - This project reports account data and does not provide financial advice.
 
+Issues and pull requests are welcome.
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 License
+**Keep BTC reporting inspectable while account access stays private.**
 
-Released under the [MIT License](LICENSE).
+<br>
+
+MIT License · Maintained by [okht](https://github.com/okht)
+
+</div>

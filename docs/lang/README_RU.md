@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC Daily Report
+# 📊 OKX BTC Daily Report
 
 ### *Превратите историю покупок BTC с доступом только для чтения в плановый отчёт по электронной почте без дубликатов.*
 
@@ -32,13 +32,11 @@
 
 ### ✨ Проект читает поддерживаемые спотовые сделки BTC, рассчитывает ход настраиваемого плана DCA и отправляет через Gmail отчёт в текстовом и HTML-форматах.
 
-Этот публичный репозиторий представляет собой неактивный шаблон исходного кода. В нём нет активных рабочих процессов GitHub Actions, идентификатора развёртывания, учётных данных аккаунтов и размещённой автоматизации. Реальный запуск следует держать в частном репозитории развёртывания.
-
 **Планировщик → SQS → Lambda → данные OKX только для чтения → отчёт Gmail без дубликатов**
 
 <br>
 
-[✨ Возможности](#highlights) · [🗺 Процесс](#workflow) · [📊 Отчёт](#report-content) · [⚡ Быстрый старт](#quick-start) · [🔐 Частное развёртывание](#private-deployment-template) · [⚙️ Настройка](#configuration) · [🛡️ Безопасность](#safety-boundaries) · [🧪 Тесты](#tests) · [📌 Ограничения](#limitations) · [🌐 Языки](#languages)
+[✨ Возможности](#highlights) · [🗺 Процесс](#workflow) · [📊 Отчёт](#report-content) · [⚡ Быстрый старт](#quick-start) · [🔐 Частное развёртывание](#private-deployment-template) · [⚙️ Настройка](#configuration) · [🛡️ Безопасность](#safety-boundaries) · [🧪 Тесты](#tests) · [📂 Структура](#project-structure) · [📌 Ограничения](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ aws cloudformation deploy \
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 Структура проекта
-
-```text
-.
-├── okx_btc_report.py                 # клиент OKX, вычисления, формирование, SMTP
-├── aws_lambda_handler.py              # расписание, состояние, повторы, очистка IMAP
-├── template.yaml                      # стек SAM приложения
-├── infra/
-│   ├── bootstrap.yaml                 # роли OIDC и корзина артефактов
-│   └── budget.yaml                    # необязательные месячные оповещения о расходах
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # неактивный пример частного развёртывания
-│   └── deploy-aws.yml                 # неактивный пример развёртывания OIDC
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # полные переводы
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-Сформированные отчёты, локальные файлы окружения, результаты развёртывания, учётные данные и заметки планирования остаются за пределами репозитория.
-
----
-
 <a id="tests"></a>
 
 ## 🧪 Тесты
@@ -334,6 +305,33 @@ sam build
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 Структура проекта
+
+```text
+.
+├── okx_btc_report.py                 # клиент OKX, вычисления, формирование, SMTP
+├── aws_lambda_handler.py              # расписание, состояние, повторы, очистка IMAP
+├── template.yaml                      # стек SAM приложения
+├── infra/
+│   ├── bootstrap.yaml                 # роли OIDC и корзина артефактов
+│   └── budget.yaml                    # необязательные месячные оповещения о расходах
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # неактивный пример частного развёртывания
+│   └── deploy-aws.yml                 # неактивный пример развёртывания OIDC
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # полные переводы
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+Сформированные отчёты, локальные файлы окружения, результаты развёртывания, учётные данные и заметки планирования остаются за пределами репозитория.
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 Ограничения
@@ -348,10 +346,16 @@ sam build
 - Имена облачных ресурсов в предоставленных шаблонах закреплены за этим примером проекта и могут конфликтовать с существующим развёртыванием.
 - Проект сообщает данные аккаунта и не предоставляет финансовых рекомендаций.
 
+Issue и pull request приветствуются.
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 Лицензия
+**Сохраняйте отчёты BTC проверяемыми, а доступ к аккаунту — конфиденциальным.**
 
-Проект выпущен по [лицензии MIT](../../LICENSE).
+<br>
+
+Лицензия MIT · Поддерживается [okht](https://github.com/okht)
+
+</div>

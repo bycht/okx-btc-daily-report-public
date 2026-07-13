@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC Daily Report
+# 📊 OKX BTC Daily Report
 
 ### *読み取り専用のBTC購入履歴から、スケジュール実行される重複防止済みのメールレポートを生成します。*
 
@@ -32,13 +32,11 @@
 
 ### ✨ このプロジェクトは、対応するBTC現物約定を読み取り、設定可能なDCA進捗を計算し、Gmail経由でプレーンテキストとHTMLのレポートを送信します。
 
-この公開リポジトリは、実行されないソーステンプレートです。アクティブなGitHub Actionsワークフロー、デプロイ用ID、アカウント認証情報、ホスト型自動化は含まれません。実際の実行環境は非公開のデプロイ用リポジトリに置いてください。
-
 **スケジューラー → SQS → Lambda → 読み取り専用OKXデータ → 重複防止済みGmailレポート**
 
 <br>
 
-[✨ ハイライト](#highlights) · [🗺 ワークフロー](#workflow) · [📊 レポート](#report-content) · [⚡ クイックスタート](#quick-start) · [🔐 非公開デプロイ](#private-deployment-template) · [⚙️ 設定](#configuration) · [🛡️ 安全性](#safety-boundaries) · [🧪 テスト](#tests) · [📌 制約](#limitations) · [🌐 言語](#languages)
+[✨ ハイライト](#highlights) · [🗺 ワークフロー](#workflow) · [📊 レポート](#report-content) · [⚡ クイックスタート](#quick-start) · [🔐 非公開デプロイ](#private-deployment-template) · [⚙️ 設定](#configuration) · [🛡️ 安全性](#safety-boundaries) · [🧪 テスト](#tests) · [📂 構成](#project-structure) · [📌 制約](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ aws cloudformation deploy \
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 プロジェクト構成
-
-```text
-.
-├── okx_btc_report.py                 # OKXクライアント、計算、レンダリング、SMTP
-├── aws_lambda_handler.py              # スケジュール、状態、再試行、IMAPクリーンアップ
-├── template.yaml                      # アプリケーション用SAMスタック
-├── infra/
-│   ├── bootstrap.yaml                 # OIDCロールとアーティファクトバケット
-│   └── budget.yaml                    # 任意の月間コスト通知
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # 非公開デプロイ用の実行されない例
-│   └── deploy-aws.yml                 # 実行されないOIDCデプロイ例
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 完全な翻訳
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-生成済みレポート、ローカル環境ファイル、デプロイ出力、認証情報、計画メモはリポジトリ外で管理します。
-
----
-
 <a id="tests"></a>
 
 ## 🧪 テスト
@@ -334,6 +305,33 @@ sam build
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 プロジェクト構成
+
+```text
+.
+├── okx_btc_report.py                 # OKXクライアント、計算、レンダリング、SMTP
+├── aws_lambda_handler.py              # スケジュール、状態、再試行、IMAPクリーンアップ
+├── template.yaml                      # アプリケーション用SAMスタック
+├── infra/
+│   ├── bootstrap.yaml                 # OIDCロールとアーティファクトバケット
+│   └── budget.yaml                    # 任意の月間コスト通知
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # 非公開デプロイ用の実行されない例
+│   └── deploy-aws.yml                 # 実行されないOIDCデプロイ例
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 完全な翻訳
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+生成済みレポート、ローカル環境ファイル、デプロイ出力、認証情報、計画メモはリポジトリ外で管理します。
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 制約
@@ -348,10 +346,16 @@ sam build
 - 付属テンプレートのクラウドリソース名は、このサンプルプロジェクト向けに固定されているため、既存デプロイと競合する可能性があります。
 - このプロジェクトはアカウントデータを報告するもので、金融助言を提供しません。
 
+Issue とプルリクエストを歓迎します。
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 ライセンス
+**アカウントへのアクセスを非公開に保ちながら、BTCレポートを検証可能に保ちます。**
 
-[MIT License](../../LICENSE) の下で公開されています。
+<br>
+
+MIT License · 管理者: [okht](https://github.com/okht)
+
+</div>

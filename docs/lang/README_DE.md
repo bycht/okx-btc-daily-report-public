@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC Daily Report
+# 📊 OKX BTC Daily Report
 
 ### *Verwandle den schreibgeschützten BTC-Kaufverlauf in einen geplanten, deduplizierten E-Mail-Bericht.*
 
@@ -32,13 +32,11 @@
 
 ### ✨ Dieses Projekt liest unterstützte BTC-Spot-Ausführungen, berechnet den konfigurierbaren DCA-Fortschritt und sendet über Gmail einen Text- und HTML-Bericht.
 
-Dieses öffentliche Repository ist eine inaktive Quellvorlage. Es enthält keine aktiven GitHub-Actions-Workflows, keine Bereitstellungsidentität, keine Kontozugangsdaten und keine gehostete Automatisierung. Die reale Ausführung gehört in ein privates Bereitstellungs-Repository.
-
 **Zeitplaner → SQS → Lambda → schreibgeschützte OKX-Daten → deduplizierter Gmail-Bericht**
 
 <br>
 
-[✨ Highlights](#highlights) · [🗺 Ablauf](#workflow) · [📊 Bericht](#report-content) · [⚡ Schnellstart](#quick-start) · [🔐 Private Bereitstellung](#private-deployment-template) · [⚙️ Konfiguration](#configuration) · [🛡️ Sicherheit](#safety-boundaries) · [🧪 Tests](#tests) · [📌 Einschränkungen](#limitations) · [🌐 Sprachen](#languages)
+[✨ Highlights](#highlights) · [🗺 Ablauf](#workflow) · [📊 Bericht](#report-content) · [⚡ Schnellstart](#quick-start) · [🔐 Private Bereitstellung](#private-deployment-template) · [⚙️ Konfiguration](#configuration) · [🛡️ Sicherheit](#safety-boundaries) · [🧪 Tests](#tests) · [📂 Struktur](#project-structure) · [📌 Einschränkungen](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ E-Mail-, DCA- und Budgetwerte haben keine im Quellcode gespeicherten Standardwer
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 Projektstruktur
-
-```text
-.
-├── okx_btc_report.py                 # OKX-Client, Berechnungen, Darstellung, SMTP
-├── aws_lambda_handler.py              # Zeitplanung, Status, Wiederholungen, IMAP-Bereinigung
-├── template.yaml                      # SAM-Stack der Anwendung
-├── infra/
-│   ├── bootstrap.yaml                 # OIDC-Rollen und Artefakt-Bucket
-│   └── budget.yaml                    # optionale monatliche Kostenwarnungen
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # inaktives Beispiel für private Bereitstellung
-│   └── deploy-aws.yml                 # inaktives OIDC-Bereitstellungsbeispiel
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # vollständige Übersetzungen
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-Erzeugte Berichte, lokale Umgebungsdateien, Bereitstellungsausgaben, Zugangsdaten und Planungsnotizen bleiben außerhalb des Repositorys.
-
----
-
 <a id="tests"></a>
 
 ## 🧪 Tests
@@ -334,6 +305,33 @@ Die Repository-Tests decken Berechnungen, Darstellung, API-Parsing, E-Mail-Erste
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 Projektstruktur
+
+```text
+.
+├── okx_btc_report.py                 # OKX-Client, Berechnungen, Darstellung, SMTP
+├── aws_lambda_handler.py              # Zeitplanung, Status, Wiederholungen, IMAP-Bereinigung
+├── template.yaml                      # SAM-Stack der Anwendung
+├── infra/
+│   ├── bootstrap.yaml                 # OIDC-Rollen und Artefakt-Bucket
+│   └── budget.yaml                    # optionale monatliche Kostenwarnungen
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # inaktives Beispiel für private Bereitstellung
+│   └── deploy-aws.yml                 # inaktives OIDC-Bereitstellungsbeispiel
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # vollständige Übersetzungen
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+Erzeugte Berichte, lokale Umgebungsdateien, Bereitstellungsausgaben, Zugangsdaten und Planungsnotizen bleiben außerhalb des Repositorys.
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 Einschränkungen
@@ -348,10 +346,16 @@ Die Repository-Tests decken Berechnungen, Darstellung, API-Parsing, E-Mail-Erste
 - Cloud-Ressourcennamen in den mitgelieferten Vorlagen sind für dieses Beispielprojekt festgelegt und können mit einer bestehenden Bereitstellung kollidieren.
 - Dieses Projekt berichtet Kontodaten und stellt keine Finanzberatung bereit.
 
+Issues und Pull Requests sind willkommen.
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 Lizenz
+**BTC-Berichte sollen nachvollziehbar bleiben, während der Kontozugriff privat bleibt.**
 
-Veröffentlicht unter der [MIT-Lizenz](../../LICENSE).
+<br>
+
+MIT-Lizenz · Betreut von [okht](https://github.com/okht)
+
+</div>

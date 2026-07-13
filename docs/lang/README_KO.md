@@ -1,6 +1,6 @@
 <div align="center">
 
-# OKX BTC 일일 보고서
+# 📊 OKX BTC 일일 보고서
 
 ### *읽기 전용 BTC 구매 내역을 예약 발송되고 중복이 제거된 이메일 보고서로 변환합니다.*
 
@@ -32,13 +32,11 @@
 
 ### ✨ 이 프로젝트는 지원되는 BTC 현물 체결을 읽고, 설정 가능한 DCA 진행 상황을 계산한 뒤, 일반 텍스트와 HTML 보고서를 Gmail로 전송합니다.
 
-이 공개 저장소는 실행되지 않는 소스 템플릿입니다. 활성 GitHub Actions workflow, 배포 ID, 계정 자격 증명, 호스팅 자동화를 포함하지 않습니다. 실제 실행은 비공개 배포 저장소에서 유지하세요.
-
 **Scheduler → SQS → Lambda → 읽기 전용 OKX 데이터 → 중복 제거된 Gmail 보고서**
 
 <br>
 
-[✨ 주요 기능](#highlights) · [🗺 워크플로](#workflow) · [📊 보고서](#report-content) · [⚡ 빠른 시작](#quick-start) · [🔐 비공개 배포](#private-deployment-template) · [⚙️ 설정](#configuration) · [🛡️ 안전](#safety-boundaries) · [🧪 테스트](#tests) · [📌 제한 사항](#limitations) · [🌐 언어](#languages)
+[✨ 주요 기능](#highlights) · [🗺 워크플로](#workflow) · [📊 보고서](#report-content) · [⚡ 빠른 시작](#quick-start) · [🔐 비공개 배포](#private-deployment-template) · [⚙️ 설정](#configuration) · [🛡️ 안전](#safety-boundaries) · [🧪 테스트](#tests) · [📂 구조](#project-structure) · [📌 제한 사항](#limitations)
 
 <a id="languages"></a>
 
@@ -277,33 +275,6 @@ aws cloudformation deploy \
 
 ---
 
-<a id="project-structure"></a>
-
-## 📂 프로젝트 구조
-
-```text
-.
-├── okx_btc_report.py                 # OKX 클라이언트, 계산, 렌더링, SMTP
-├── aws_lambda_handler.py              # 예약, 상태, 재시도, IMAP 정리
-├── template.yaml                      # 애플리케이션 SAM 스택
-├── infra/
-│   ├── bootstrap.yaml                 # OIDC 역할과 아티팩트 버킷
-│   └── budget.yaml                    # 선택적 월간 비용 알림
-├── examples/github-actions/
-│   ├── daily-okx-btc-report.yml       # 실행되지 않는 비공개 배포 예제
-│   └── deploy-aws.yml                 # 실행되지 않는 OIDC 배포 예제
-├── docs/lang/
-│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 전체 번역
-└── tests/
-    ├── test_okx_btc_report.py
-    ├── test_aws_lambda_handler.py
-    └── test_infrastructure_templates.py
-```
-
-생성된 보고서, 로컬 환경 파일, 배포 출력, 자격 증명, 계획 메모는 저장소 밖에서 관리합니다.
-
----
-
 <a id="tests"></a>
 
 ## 🧪 테스트
@@ -334,6 +305,33 @@ sam build
 
 ---
 
+<a id="project-structure"></a>
+
+## 📂 프로젝트 구조
+
+```text
+.
+├── okx_btc_report.py                 # OKX 클라이언트, 계산, 렌더링, SMTP
+├── aws_lambda_handler.py              # 예약, 상태, 재시도, IMAP 정리
+├── template.yaml                      # 애플리케이션 SAM 스택
+├── infra/
+│   ├── bootstrap.yaml                 # OIDC 역할과 아티팩트 버킷
+│   └── budget.yaml                    # 선택적 월간 비용 알림
+├── examples/github-actions/
+│   ├── daily-okx-btc-report.yml       # 실행되지 않는 비공개 배포 예제
+│   └── deploy-aws.yml                 # 실행되지 않는 OIDC 배포 예제
+├── docs/lang/
+│   └── README_{ZH,ES,DE,JA,RU,PT,KO}.md # 전체 번역
+└── tests/
+    ├── test_okx_btc_report.py
+    ├── test_aws_lambda_handler.py
+    └── test_infrastructure_templates.py
+```
+
+생성된 보고서, 로컬 환경 파일, 배포 출력, 자격 증명, 계획 메모는 저장소 밖에서 관리합니다.
+
+---
+
 <a id="limitations"></a>
 
 ## 📌 제한 사항
@@ -348,10 +346,16 @@ sam build
 - 제공된 템플릿의 클라우드 리소스 이름은 이 예제 프로젝트에 고정되어 있어 기존 배포와 충돌할 수 있습니다.
 - 이 프로젝트는 계정 데이터를 보고하며 금융 자문을 제공하지 않습니다.
 
+이슈와 풀 리퀘스트를 환영합니다.
+
 ---
 
-<a id="license"></a>
+<div align="center">
 
-## 📄 라이선스
+**계정 접근은 비공개로 유지하면서 BTC 보고를 검증 가능한 상태로 유지합니다.**
 
-[MIT License](../../LICENSE)에 따라 배포됩니다.
+<br>
+
+MIT License · [okht](https://github.com/okht)가 관리합니다
+
+</div>

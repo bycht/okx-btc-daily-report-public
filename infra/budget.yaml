@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Monthly cost alerts for the OKX BTC daily report.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Address that receives budget threshold notifications.
+  MonthlyBudgetAmount:
+    Type: Number
+    MinValue: 0.01
+    Description: Monthly USD budget for this deployment.
+  ActualThresholdPercent:
+    Type: Number
+    MinValue: 0
+    MaxValue: 100
+    Description: Percentage of the monthly budget that triggers the actual-cost alert.
+  ForecastThresholdAmount:
+    Type: Number
+    MinValue: 0.01
+    Description: Forecasted USD amount that triggers an alert.
+
+Resources:
+  MonthlyCostBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetAmount
+          Unit: USD
+        BudgetName: okx-btc-daily-report-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+      NotificationsWithSubscribers:
+        - Notification:
+            ComparisonOperator: GREATER_THAN
+            NotificationType: ACTUAL
+            Threshold: !Ref ActualThresholdPercent
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - Address: !Ref AlertEmail
+              SubscriptionType: EMAIL
+        - Notification:
+            ComparisonOperator: GREATER_THAN
+            NotificationType: FORECASTED
+            Threshold: !Ref ForecastThresholdAmount
+            ThresholdType: ABSOLUTE_VALUE
+          Subscribers:
+            - Address: !Ref AlertEmail
+              SubscriptionType: EMAIL
+
+Outputs:
+  BudgetName:
+    Description: Name of the monthly project budget.
+    Value: okx-btc-daily-report-monthly

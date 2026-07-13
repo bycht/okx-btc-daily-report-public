@@ -1,0 +1,34 @@
+# Inert example: this public repository does not run GitHub Actions.
+# Copy this file into a private deployment repository only after reviewing its secrets and permissions.
+name: Daily OKX BTC Report
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest tests.test_okx_btc_report -v
+
+      - name: Send BTC report
+        env:
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_RECIPIENT: ${{ secrets.REPORT_RECIPIENT }}
+          DCA_START_DATE: ${{ secrets.DCA_START_DATE }}
+          DCA_DAILY_AMOUNT: ${{ secrets.DCA_DAILY_AMOUNT }}
+        run: python okx_btc_report.py

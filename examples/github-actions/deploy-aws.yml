@@ -1,0 +1,183 @@
+# Inert example: this public repository does not run GitHub Actions.
+# Copy this file into a private deployment repository only after reviewing its secrets and permissions.
+name: Deploy AWS BTC Report
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/deploy-aws.yml
+      - aws_lambda_handler.py
+      - infra/**
+      - okx_btc_report.py
+      - template.yaml
+      - tests/**
+
+concurrency:
+  group: deploy-aws-btc-report
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Check Python syntax
+        run: python -c "import ast, pathlib; [ast.parse(path.read_text(encoding='utf-8')) for path in pathlib.Path('.').glob('*.py')]"
+
+  deploy:
+    name: Deploy
+    needs: test
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check deployment variables
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ARTIFACT_BUCKET: ${{ vars.AWS_ARTIFACT_BUCKET }}
+          AWS_CLOUDFORMATION_ROLE_ARN: ${{ vars.AWS_CLOUDFORMATION_ROLE_ARN }}
+          MONTHLY_BUDGET_AMOUNT: ${{ vars.MONTHLY_BUDGET_AMOUNT }}
+          ACTUAL_THRESHOLD_PERCENT: ${{ vars.ACTUAL_THRESHOLD_PERCENT }}
+          FORECAST_THRESHOLD_AMOUNT: ${{ vars.FORECAST_THRESHOLD_AMOUNT }}
+          REPORT_RECIPIENT: ${{ secrets.REPORT_RECIPIENT }}
+          DCA_START_DATE: ${{ secrets.DCA_START_DATE }}
+          DCA_DAILY_AMOUNT: ${{ secrets.DCA_DAILY_AMOUNT }}
+        run: |
+          set -euo pipefail
+          for name in AWS_REGION AWS_ARTIFACT_BUCKET AWS_CLOUDFORMATION_ROLE_ARN \
+            MONTHLY_BUDGET_AMOUNT ACTUAL_THRESHOLD_PERCENT FORECAST_THRESHOLD_AMOUNT; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required GitHub variable: $name"
+              exit 1
+            fi
+          done
+          for name in REPORT_RECIPIENT DCA_START_DATE DCA_DAILY_AMOUNT; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required GitHub Secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@v2
+
+      - name: Configure temporary AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: okx-btc-report-github
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Validate SAM template
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: sam validate --lint --region "$AWS_REGION"
+
+      - name: Build SAM application
+        run: sam build
+
+      - name: Sync encrypted application parameters
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          put_secure_parameter() {
+            local name="$1"
+            local value="$2"
+            local source_name="$3"
+            if [[ -z "$value" ]]; then
+              echo "::error::Missing required GitHub Secret: $source_name"
+              exit 1
+            fi
+            aws ssm put-parameter \
+              --name "$name" \
+              --type SecureString \
+              --value "$value" \
+              --overwrite \
+              --region "$AWS_REGION" \
+              --no-cli-pager > /dev/null
+          }
+
+          put_secure_parameter "/okx-btc-report/prod/okx-api-key" "$OKX_API_KEY" "OKX_API_KEY"
+          put_secure_parameter "/okx-btc-report/prod/okx-api-secret" "$OKX_API_SECRET" "OKX_API_SECRET"
+          put_secure_parameter "/okx-btc-report/prod/okx-api-passphrase" "$OKX_API_PASSPHRASE" "OKX_API_PASSPHRASE"
+          put_secure_parameter "/okx-btc-report/prod/gmail-user" "$GMAIL_USER" "GMAIL_USER"
+          put_secure_parameter "/okx-btc-report/prod/gmail-app-password" "$GMAIL_APP_PASSWORD" "GMAIL_APP_PASSWORD"
+
+      - name: Deploy Singapore application stack
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ARTIFACT_BUCKET: ${{ vars.AWS_ARTIFACT_BUCKET }}
+          AWS_CLOUDFORMATION_ROLE_ARN: ${{ vars.AWS_CLOUDFORMATION_ROLE_ARN }}
+          REPORT_RECIPIENT: ${{ secrets.REPORT_RECIPIENT }}
+          DCA_START_DATE: ${{ secrets.DCA_START_DATE }}
+          DCA_DAILY_AMOUNT: ${{ secrets.DCA_DAILY_AMOUNT }}
+        run: |
+          set -euo pipefail
+          sam deploy \
+            --template-file .aws-sam/build/template.yaml \
+            --stack-name okx-btc-daily-report \
+            --region "$AWS_REGION" \
+            --s3-bucket "$AWS_ARTIFACT_BUCKET" \
+            --s3-prefix okx-btc-daily-report \
+            --role-arn "$AWS_CLOUDFORMATION_ROLE_ARN" \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --parameter-overrides "AlertEmail=$REPORT_RECIPIENT" "ReportRecipient=$REPORT_RECIPIENT" \
+              "DcaStartDate=$DCA_START_DATE" "DcaDailyAmount=$DCA_DAILY_AMOUNT" \
+            --tags Project=okx-btc-daily-report \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset
+
+      - name: Deploy global budget stack
+        env:
+          AWS_CLOUDFORMATION_ROLE_ARN: ${{ vars.AWS_CLOUDFORMATION_ROLE_ARN }}
+          REPORT_RECIPIENT: ${{ secrets.REPORT_RECIPIENT }}
+          MONTHLY_BUDGET_AMOUNT: ${{ vars.MONTHLY_BUDGET_AMOUNT }}
+          ACTUAL_THRESHOLD_PERCENT: ${{ vars.ACTUAL_THRESHOLD_PERCENT }}
+          FORECAST_THRESHOLD_AMOUNT: ${{ vars.FORECAST_THRESHOLD_AMOUNT }}
+        run: |
+          set -euo pipefail
+          aws cloudformation deploy \
+            --template-file infra/budget.yaml \
+            --stack-name okx-btc-daily-report-budget \
+            --region us-east-1 \
+            --role-arn "$AWS_CLOUDFORMATION_ROLE_ARN" \
+            --parameter-overrides "AlertEmail=$REPORT_RECIPIENT" \
+              "MonthlyBudgetAmount=$MONTHLY_BUDGET_AMOUNT" \
+              "ActualThresholdPercent=$ACTUAL_THRESHOLD_PERCENT" \
+              "ForecastThresholdAmount=$FORECAST_THRESHOLD_AMOUNT" \
+            --no-fail-on-empty-changeset \
+            --no-cli-pager

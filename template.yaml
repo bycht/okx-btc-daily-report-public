@@ -1,0 +1,280 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Reliable daily OKX BTC report runtime in AWS Singapore.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Address that receives dead-letter queue alerts.
+  ReportRecipient:
+    Type: String
+    Description: Address that receives the daily BTC report.
+  DcaStartDate:
+    Type: String
+    AllowedPattern: "^\\d{4}-\\d{2}-\\d{2}$"
+    ConstraintDescription: Use YYYY-MM-DD format.
+    Description: First date included in cumulative DCA calculations.
+  DcaDailyAmount:
+    Type: String
+    AllowedPattern: "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+    ConstraintDescription: Use a positive decimal number.
+    Description: Daily target amount used by DCA progress calculations.
+
+Resources:
+  ReportDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: okx-btc-report-dlq
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  ReportQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: okx-btc-report-queue
+      MessageRetentionPeriod: 345600
+      VisibilityTimeout: 900
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt ReportDeadLetterQueue.Arn
+        maxReceiveCount: 5
+
+  ReportStateTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: okx-btc-report-state
+      BillingMode: PROVISIONED
+      AttributeDefinitions:
+        - AttributeName: report_date
+          AttributeType: S
+      KeySchema:
+        - AttributeName: report_date
+          KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1
+        WriteCapacityUnits: 1
+      SSESpecification:
+        SSEEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  ReportFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: okx-btc-report-lambda
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: okx-btc-report-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadReportParameters
+                Effect: Allow
+                Action: ssm:GetParameters
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/okx-btc-report/prod/*
+              - Sid: UpdateReportState
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt ReportStateTable.Arn
+              - Sid: ConsumeReportQueue
+                Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                  - sqs:ChangeMessageVisibility
+                Resource: !GetAtt ReportQueue.Arn
+
+  ReportFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ReportFunctionLogGroup
+    Properties:
+      FunctionName: okx-btc-report-sender
+      CodeUri: .
+      Handler: aws_lambda_handler.lambda_handler
+      Runtime: python3.12
+      Architectures:
+        - x86_64
+      MemorySize: 256
+      Timeout: 120
+      Role: !GetAtt ReportFunctionRole.Arn
+      Environment:
+        Variables:
+          STATE_TABLE_NAME: !Ref ReportStateTable
+          REPORT_RECIPIENT: !Ref ReportRecipient
+          DCA_START_DATE: !Ref DcaStartDate
+          DCA_DAILY_AMOUNT: !Ref DcaDailyAmount
+      Events:
+        ReportQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ReportQueue.Arn
+            BatchSize: 1
+            MaximumBatchingWindowInSeconds: 0
+            ScalingConfig:
+              MaximumConcurrency: 2
+            Enabled: true
+
+  ReportFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/okx-btc-report-sender
+      RetentionInDays: 14
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: okx-btc-report-scheduler
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: okx-btc-report-enqueue
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource:
+                  - !GetAtt ReportQueue.Arn
+                  - !GetAtt ReportDeadLetterQueue.Arn
+
+  PrimarySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: okx-btc-report-primary
+      Description: Enqueue the daily BTC report at 12:30 Beijing time.
+      State: ENABLED
+      ScheduleExpression: cron(30 12 * * ? *)
+      ScheduleExpressionTimezone: Asia/Shanghai
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      Target:
+        Arn: !GetAtt ReportQueue.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"trigger":"primary","scheduled_at":"<aws.scheduler.scheduled-time>"}'
+        DeadLetterConfig:
+          Arn: !GetAtt ReportDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumEventAgeInSeconds: 3600
+          MaximumRetryAttempts: 3
+
+  FollowupSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: okx-btc-report-followup
+      Description: Check for new BTC buys at 17:00 Beijing time.
+      State: ENABLED
+      ScheduleExpression: cron(0 17 * * ? *)
+      ScheduleExpressionTimezone: Asia/Shanghai
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      Target:
+        Arn: !GetAtt ReportQueue.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"trigger":"followup","scheduled_at":"<aws.scheduler.scheduled-time>"}'
+        DeadLetterConfig:
+          Arn: !GetAtt ReportDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumEventAgeInSeconds: 3600
+          MaximumRetryAttempts: 3
+
+  EveningSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: okx-btc-report-evening
+      Description: Check for new BTC buys at 21:30 Beijing time.
+      State: ENABLED
+      ScheduleExpression: cron(30 21 * * ? *)
+      ScheduleExpressionTimezone: Asia/Shanghai
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      Target:
+        Arn: !GetAtt ReportQueue.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"trigger":"evening","scheduled_at":"<aws.scheduler.scheduled-time>"}'
+        DeadLetterConfig:
+          Arn: !GetAtt ReportDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumEventAgeInSeconds: 3600
+          MaximumRetryAttempts: 3
+
+  FinalSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: okx-btc-report-final
+      Description: Send the final daily report check at 23:59 Beijing time.
+      State: ENABLED
+      ScheduleExpression: cron(59 23 * * ? *)
+      ScheduleExpressionTimezone: Asia/Shanghai
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      Target:
+        Arn: !GetAtt ReportQueue.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"trigger":"final","scheduled_at":"<aws.scheduler.scheduled-time>"}'
+        DeadLetterConfig:
+          Arn: !GetAtt ReportDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumEventAgeInSeconds: 3600
+          MaximumRetryAttempts: 3
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: okx-btc-report-alerts
+      Subscription:
+        - Endpoint: !Ref AlertEmail
+          Protocol: email
+
+  DeadLetterQueueAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: okx-btc-report-dlq-not-empty
+      AlarmDescription: A BTC report message exhausted all delivery attempts.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ReportDeadLetterQueue.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+
+Outputs:
+  ReportQueueUrl:
+    Description: URL used to enqueue a manual production test.
+    Value: !Ref ReportQueue
+  ReportQueueArn:
+    Description: ARN of the report queue.
+    Value: !GetAtt ReportQueue.Arn
+  DeadLetterQueueUrl:
+    Description: URL of the dead-letter queue.
+    Value: !Ref ReportDeadLetterQueue
+  StateTableName:
+    Description: DynamoDB table containing per-day delivery state.
+    Value: !Ref ReportStateTable
+  AlertTopicArn:
+    Description: SNS topic used for delivery failure alerts.
+    Value: !Ref AlertTopic

@@ -9,7 +9,7 @@
   <a href="okx_btc_report.py"><img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-7C3AED?logo=python&logoColor=white"></a>
   <a href="template.yaml"><img alt="AWS SAM" src="https://img.shields.io/badge/AWS-SAM-F97316?logo=amazonaws&logoColor=white"></a>
   <a href="#tests"><img alt="Tests: unittest" src="https://img.shields.io/badge/tests-unittest-14B8A6"></a>
-  <a href="https://github.com/okht/okx-btc-daily-report-public"><img alt="Stars" src="https://img.shields.io/github/stars/okht/okx-btc-daily-report-public?style=social&cacheSeconds=300&v=1"></a>
+  <a href="https://github.com/bycht/okx-btc-daily-report-public"><img alt="Stars" src="https://img.shields.io/github/stars/bycht/okx-btc-daily-report-public?style=social&cacheSeconds=300&v=1"></a>
 </p>
 <p>
   <a href="#safety-boundaries"><img alt="OKX API mode" src="https://img.shields.io/badge/OKX_API-read--only-22C55E"></a>
@@ -356,6 +356,6 @@ Issues and pull requests are welcome.
 
 <br>
 
-MIT License · Maintained by [okht](https://github.com/okht)
+MIT License · Maintained by [bycht](https://github.com/bycht)
 
 </div>
